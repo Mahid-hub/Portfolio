@@ -1,21 +1,37 @@
+import { useRef } from 'react'
 import { personalInfo } from '../data/personal.js'
 
 export default function Hero() {
-  return <section id="home" className="hero page-wrap">
-    <div className="hero-copy reveal">
-      <p className="eyebrow"><span className="status-dot" /> AI ENGINEER <span className="eyebrow-divider">/</span> FULL-STACK DEVELOPER</p>
-      <h1>Hi, I’m Mahid<br /><span>Wasif.</span></h1>
-      <p className="hero-lede">I build intelligent systems<br className="desktop-break" /> and modern web applications.</p>
-      <p className="hero-description">From retrieval pipelines and AI agents to the interfaces people use every day, I work across the stack to make software practical and clear.</p>
-      <div className="hero-actions">
-        <a className="button button-primary" href="#projects">View my work <span aria-hidden="true">↘</span></a>
-        <a className="button button-secondary" href={personalInfo.resume}>Download resume <span aria-hidden="true">↗</span></a>
+  const portrait = useRef(null)
+  function movePortrait(event) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width - .5
+    const y = (event.clientY - rect.top) / rect.height - .5
+    portrait.current?.style.setProperty('--move-x', `${x * 14}px`)
+    portrait.current?.style.setProperty('--move-y', `${y * 14}px`)
+  }
+  function resetPortrait() {
+    portrait.current?.style.setProperty('--move-x', '0px')
+    portrait.current?.style.setProperty('--move-y', '0px')
+  }
+  return <section id="home" className="hero hero-editorial">
+      <div className="hero-inner page-wrap">
+        <div className="hero-copy">
+          <h1 aria-label="Mahid Wasif"><span className="hero-line"><span>Mahid</span></span><span className="hero-line"><span>Wasif</span></span></h1>
+          <p className="hero-lede">{personalInfo.title}</p>
+          <p className="hero-description">Computer Science student building LLM-powered systems, intelligent agents, and full-stack web applications.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#projects">View projects</a>
+            <a className="button button-secondary" href="#contact">Contact me</a>
+          </div>
+        </div>
+        <div className="hero-art" onPointerMove={movePortrait} onPointerLeave={resetPortrait}>
+          <div className="portrait-window" ref={portrait}>
+            <img src={personalInfo.profile} alt="Portrait of Mahid Wasif" fetchPriority="high" />
+            <div className="portrait-shade" />
+          </div>
+        </div>
       </div>
-      <a className="hero-connect" href="#contact">Have a project in mind? <span>Let’s connect <span aria-hidden="true">↗</span></span></a>
-    </div>
-    <div className="hero-visual reveal" aria-label="Portrait of Mahid Wasif">
-      <div className="photo-frame"><img src={personalInfo.profile} alt="Portrait of Mahid Wasif" onError={(event) => { event.currentTarget.style.display = 'none' }} /></div>
-    </div>
-    <div className="hero-bottom"><span>BASED IN PAKISTAN</span><a href="#about">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a></div>
-  </section>
+    </section>
 }
